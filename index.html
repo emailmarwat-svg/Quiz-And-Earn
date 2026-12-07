@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Kamao</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f9d58">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f7f4;--card:#fff;--text:#12261c;--muted:#5d7466;--pri:#0f9d58;--pri2:#0b7a44;--gold:#f5b800;--bad:#e5484d;--line:#dbe6df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#17231c;--text:#eaf4ee;--muted:#8fa89a;--line:#27382e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1612;--card:#17231c;--text:#eaf4ee;--muted:#8fa89a;--line:#27382e;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:18px 16px 28px;min-height:100vh}
+.hide{display:none!important}
+h1{margin:6px 0 0;font-size:28px}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 16px}
+.wallet{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 24px rgba(15,157,88,.28)}
+.wallet small{opacity:.85;font-size:13px;letter-spacing:.5px}
+.wallet b{display:block;font-size:44px;margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.st b{display:block;font-size:20px}.st span{font-size:12px;color:var(--muted)}
+.btn{width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800;background:var(--gold);color:#2a2000;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:1px solid var(--line);margin-top:10px;font-size:16px}
+.chips{display:flex;gap:8px;margin-bottom:12px}.chip{flex:1;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer}.chip.on{border-color:var(--pri);background:rgba(15,157,88,.15)}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.6;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.pill.g{color:var(--pri)}
+.tbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+#tb{height:100%;width:100%;background:var(--pri);transition:width 1s linear,background .3s}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;font-size:20px;font-weight:700;line-height:1.4;margin-bottom:14px;min-height:110px;display:flex;align-items:center}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:15px 16px;font-size:17px;margin-bottom:10px;cursor:pointer}
+.opt.ok{border-color:var(--pri);background:rgba(15,157,88,.15)}
+.opt.no{border-color:var(--bad);background:rgba(229,72,77,.15)}
+.res{text-align:center}
+.res .big{font-size:56px;margin:10px 0 0}
+.res .amt{font-size:42px;font-weight:900;color:var(--pri);margin:6px 0}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5}
+#float{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-size:34px;font-weight:900;color:var(--pri);pointer-events:none;opacity:0}
+#float.go{animation:fl .9s ease-out}
+@keyframes fl{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-60px)}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>🧠 Quiz Kamao</h1>
+<div class="sub">Dimagh lagayein, har sahi jawab par Rs 10 (virtual)</div>
+<div class="wallet"><small>AAPKA GAME WALLET (VIRTUAL Rs)</small><b>Rs <span id="wal">0</span></b><small>Game ke Rs, asli paisa nahi</small></div>
+<div class="grid">
+<div class="st"><b id="sPl">0</b><span>Rounds</span></div>
+<div class="st"><b id="sBest">0</b><span>Best (10 mein)</span></div>
+<div class="st"><b id="sAcc">0%</b><span>Durust jawab</span></div>
+</div>
+<div class="chips" id="chips"><button class="chip on" data-c="mix">🎲 Mix</button><button class="chip" data-c="pk">🇵🇰 Pakistan</button><button class="chip" data-c="sci">🔬 Science</button></div>
+<button class="btn" id="go">▶ Quiz Shuru Karein</button>
+<input id="nm" maxlength="30" placeholder="Aap ka naam (inaam ke liye)" style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:16px">
+<button class="btn sec" id="wd">🎁 Hafte ka Inaam claim karein</button>
+<div class="note hide" id="wdn"></div>
+<button class="btn sec" id="rst">Wallet reset karein</button>
+<div class="rules">• Ek round mein 10 sawal<br>• Har sawal ke liye 15 seconds<br>• Har sahi jawab = Rs 10 (virtual), ghalat ya time khatam = Rs 0<br>• 10 mein se 10 sahi = Rs 100 + Rs 20 bonus (virtual)</div>
+<div class="note">Yeh Rs sirf game ke virtual Rs hain. Yeh asli paisa nahi hain, aur cash ya JazzCash/Easypaisa mein nahi badalte. Is app ka kisi bank ya payment company se koi talluq nahi. Aap ka score sirf aap ke apne phone mein save hota hai.</div>
+</section>
+
+<section id="quiz" class="hide">
+<div class="top"><span class="pill" id="qn">1/10</span><span class="pill g">Kamaye: Rs <span id="earn">0</span></span></div>
+<div class="tbar"><div id="tb"></div></div>
+<div class="q" id="qt"></div>
+<div id="opts"></div>
+</section>
+
+<section id="result" class="hide res">
+<div class="big" id="rEmoji">🏆</div>
+<h1 id="rTitle"></h1>
+<div class="sub" id="rSub"></div>
+<div class="amt">Rs <span id="rAmt">0</span></div>
+<div class="grid"><div class="st"><b id="rOk">0</b><span>Sahi</span></div><div class="st"><b id="rBad">0</b><span>Ghalat</span></div><div class="st"><b id="rWal">0</b><span>Wallet</span></div></div>
+<button class="btn" id="again">🔁 Dobara Khelein</button>
+<button class="btn sec" id="home2">Home</button>
+</section>
+</main>
+<div id="float">+Rs 10</div>
+<script>
+var Q=[
+["Pakistan ka darul hukumat kaunsa hai?","Islamabad","Lahore","Karachi","Peshawar"],
+["Pakistan kis tareekh ko azad hua?","14 August 1947","23 March 1940","6 September 1965","25 December 1876"],
+["Quaid-e-Azam ka poora naam kya tha?","Muhammad Ali Jinnah","Liaquat Ali Khan","Allama Muhammad Iqbal","Sir Syed Ahmad Khan"],
+["Pakistan ka qaumi shayar kaun hai?","Allama Iqbal","Mirza Ghalib","Faiz Ahmed Faiz","Ahmad Faraz"],
+["Hamare nizam-e-shamsi ka sab se bara sayyara kaunsa hai?","Jupiter","Saturn","Earth","Mars"],
+["Baaligh insan ke jism mein kitni haddiyan hoti hain?","206","186","256","306"],
+["Pakistan ka qaumi phool kaunsa hai?","Chambeli","Gulab","Sooraj mukhi","Kanwal"],
+["Pakistan ka sab se uncha pahar kaunsa hai?","K2","Nanga Parbat","Tirich Mir","Rakaposhi"],
+["Duniya ka sab se bara samandar kaunsa hai?","Pacific","Atlantic","Hindi (Indian)","Arctic"],
+["Pani ka chemical formula kya hai?","H2O","CO2","O2","NaCl"],
+["Roshni ki raftar taqriban kitni hai?","3 lakh km/s","30 hazar km/s","3 hazar km/s","30 lakh km/s"],
+["7 × 8 kitne hote hain?","56","54","48","64"],
+["200 ka 15 fi sad kitna hoga?","30","15","20","45"],
+["Pakistan ka qaumi khel kaunsa hai?","Field Hockey","Cricket","Kabaddi","Football"],
+["Pakistan ka sab se bara shehar kaunsa hai?","Karachi","Lahore","Faisalabad","Islamabad"],
+["Khana Kaaba kis shehar mein hai?","Makkah","Madina","Jeddah","Taif"],
+["Quran Majeed mein kitne paray hain?","30","29","40","114"],
+["Sooraj kis taraf se nikalta hai?","Mashriq (East)","Maghrib (West)","Shumal (North)","Janoob (South)"],
+["Pakistan mein kitne sooba hain?","4","3","5","6"],
+["Pakistan ka sab se lamba darya kaunsa hai?","Indus (Sindh)","Jhelum","Ravi","Chenab"],
+["Computer ke dimagh ko kya kehte hain?","CPU","RAM","Monitor","Mouse"],
+["Insani dil mein kitne khane (chambers) hote hain?","4","2","3","6"],
+["Pakistan ne pehla Cricket World Cup kab jeeta?","1992","1987","1999","1996"],
+["Sab se chhota prime number kaunsa hai?","2","1","3","0"],
+["Sone (Gold) ka chemical symbol kya hai?","Au","Ag","Gd","Go"],
+["Allama Iqbal ka mazar kis shehar mein hai?","Lahore","Karachi","Sialkot","Multan"],
+["Quaid-e-Azam ka mazar kis shehar mein hai?","Karachi","Lahore","Islamabad","Hyderabad"],
+["Ek ghante mein kitne seconds hote hain?","3600","60","360","6000"],
+["Zameen par sab se tez daudne wala janwar kaunsa hai?","Cheetah","Sher","Ghora","Hiran"],
+["WWW ka poora matlab kya hai?","World Wide Web","World Web Window","Wide World Web","Web World Wide"],
+["Paudhe photosynthesis mein hawa se kya lete hain?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],
+["Pakistan ka qaumi janwar kaunsa hai?","Markhor","Sher","Hathi","Ghora"],
+["Sahara registan kis barre-azam mein hai?","Africa","Asia","Europe","Australia"],
+["Duniya ka sab se chhota mulk kaunsa hai?","Vatican City","Monaco","Malta","Nauru"],
+["Surkh sayyara (Red Planet) kis ko kehte hain?","Mars","Venus","Mercury","Saturn"],
+["Pakistan ka sab se ziyada abadi wala soba kaunsa hai?","Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan"],
+["Kashish-e-saqal (gravity) ka nazariya kis ne diya?","Isaac Newton","Albert Einstein","Galileo","Edison"],
+["Telephone ka mojid kaun hai?","Alexander Graham Bell","Thomas Edison","Marconi","Newton"],
+["Eid-ul-Fitr kis mahine ke baad aati hai?","Ramzan","Muharram","Rajab","Shaban"]
+];
+var RATE=10,N=10,TIME=15;
+var $=function(i){return document.getElementById(i)};
+var S={wal:0,rounds:0,best:0,ok:0,tot:0};
+try{var s=localStorage.getItem('qk');if(s)S=JSON.parse(s)}catch(e){}
+function save(){try{localStorage.setItem('qk',JSON.stringify(S))}catch(e){}}
+function show(id){['home','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id)})}
+function home(){
+  $('wal').textContent=S.wal;$('sPl').textContent=S.rounds;$('sBest').textContent=S.best;
+  $('sAcc').textContent=S.tot?Math.round(S.ok*100/S.tot)+'%':'0%';show('home');
+}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var set,qi,right,wrong,tmr,tleft,locked;
+var CAT='mix',POOL={pk:[0,1,2,3,6,7,13,14,18,19,22,25,26,31,35],sci:[4,5,9,10,11,12,20,21,23,24,27,28,29,30,34,36,37]};
+function start(){var pool=CAT==='mix'?Q:POOL[CAT].map(function(i){return Q[i]});set=shuf(pool).slice(0,N);qi=0;right=0;wrong=0;show('quiz');ask()}
+function ask(){
+  locked=false;var q=set[qi];
+  $('qn').textContent=(qi+1)+'/'+N;$('earn').textContent=right*RATE;$('qt').textContent=q[0];
+  var o=$('opts');o.innerHTML='';
+  shuf(q.slice(1)).forEach(function(t){
+    var b=document.createElement('button');b.className='opt';b.textContent=t;
+    b.onclick=function(){pick(b,t===q[1])};o.appendChild(b);
+  });
+  tleft=TIME;var tb=$('tb');tb.style.transition='none';tb.style.width='100%';tb.style.background='var(--pri)';
+  setTimeout(function(){tb.style.transition='width '+TIME+'s linear,background .3s';tb.style.width='0%'},30);
+  clearInterval(tmr);tmr=setInterval(function(){
+    tleft--;if(tleft<=5)tb.style.background='var(--bad)';
+    if(tleft<=0){clearInterval(tmr);pick(null,false)}
+  },1000);
+}
+function pick(btn,isOk){
+  if(locked)return;locked=true;clearInterval(tmr);
+  var tb=$('tb');tb.style.transition='none';tb.style.width=getComputedStyle(tb).width;
+  var q=set[qi];
+  Array.prototype.forEach.call($('opts').children,function(b){if(b.textContent===q[1])b.classList.add('ok')});
+  if(isOk){right++;$('earn').textContent=right*RATE;var f=$('float');f.textContent='+Rs '+RATE;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+  else{wrong++;if(btn)btn.classList.add('no')}
+  setTimeout(function(){qi++;if(qi<N)ask();else finish()},1200);
+}
+function finish(){
+  var bonus=right===N?20:0,amt=right*RATE+bonus;
+  S.wal+=amt;S.rounds++;S.ok+=right;S.tot+=N;if(right>S.best)S.best=right;save();
+  var em=right>=9?'🏆':right>=7?'🎉':right>=5?'👍':'💪';
+  $('rEmoji').textContent=em;
+  $('rTitle').textContent=right>=9?'Kamaal!':right>=7?'Bohat khoob!':right>=5?'Achha khela':'Agli baar behtar';
+  $('rSub').textContent=bonus?'Poore 10 sahi! Rs 20 bonus bhi mila':N+' mein se '+right+' sahi';
+  $('rAmt').textContent=amt;$('rOk').textContent=right;$('rBad').textContent=wrong;$('rWal').textContent=S.wal;
+  show('result');
+}
+Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(b){b.onclick=function(){CAT=b.dataset.c;Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)})}});
+var OWNER='';
+$('nm').value=S.name||'';
+$('nm').oninput=function(){S.name=this.value.trim();save()};
+$('wd').onclick=function(){
+  var n=$('wdn');n.classList.remove('hide');
+  if(!S.name){n.textContent='Pehle upar apna naam likhein.';return}
+  if(!S.rounds){n.textContent='Pehle kam az kam ek round khelein.';return}
+  if(!OWNER){n.textContent='Inaam claim abhi shuru nahi hua. Jald elaan hoga.';return}
+  var d=new Date(),wk=Math.ceil(((d-new Date(d.getFullYear(),0,1))/864e5+new Date(d.getFullYear(),0,1).getDay()+1)/7);
+  var m='Hafte ka inaam claim\nNaam: '+S.name+'\nHafta: '+wk+'/'+d.getFullYear()+'\nBest round: '+S.best+'/10\nRounds: '+S.rounds+'\nSahi jawab: '+S.ok+'/'+S.tot;
+  var a=document.createElement('a');a.href='https://wa.me/'+OWNER+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  n.textContent='WhatsApp khul raha hai. Message bhej dein, jeetne walon se rabta kiya jayega.';
+};
+$('go').onclick=start;$('again').onclick=start;$('home2').onclick=home;
+$('rst').onclick=function(){if(this.dataset.c==='1'){S={wal:0,rounds:0,best:0,ok:0,tot:0};save();this.dataset.c='0';this.textContent='Wallet reset karein';home()}else{this.dataset.c='1';this.textContent='Pakka? Dobara tap karein';var b=this;setTimeout(function(){b.dataset.c='0';b.textContent='Wallet reset karein'},3000)}};
+home();
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+</script>
+</body>
+</html>
